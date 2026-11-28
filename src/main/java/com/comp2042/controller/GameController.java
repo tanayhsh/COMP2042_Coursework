@@ -48,7 +48,7 @@ public class GameController implements CoinEffectContext{
 
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
-        gameView.setBestScore(highScore.getBest(game.getDifficulty()));
+        gameView.setBestScore(highScore.getBest(game.getDifficulty(), game.getMap()));
     }
 
     private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
@@ -230,11 +230,11 @@ public class GameController implements CoinEffectContext{
         }
         scoreRecorded = true;
 
-        boolean newRecord = highScore.submit(game.getDifficulty(), game.getScorePoints());
+        boolean newRecord = highScore.submit(game.getDifficulty(), game.getMap(), game.getScorePoints());
         if (newRecord){
             onNewHighScore.run();
         }
-        gameView.setBestScore(highScore.getBest(game.getDifficulty()));
+        gameView.setBestScore(highScore.getBest(game.getDifficulty(), game.getMap()));
         gameView.showNewHighScore(newRecord);
     }
 

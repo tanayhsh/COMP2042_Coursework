@@ -1,6 +1,7 @@
 package com.comp2042.savedata;
 
 import com.comp2042.model.Difficulty;
+import com.comp2042.model.GameMap;
 import com.comp2042.model.HighScore;
 
 import java.io.IOException;
@@ -37,12 +38,17 @@ public class HighScoreFile {
         }
 
         for (Difficulty difficulty : Difficulty.values()){
-            String value = saved.getProperty(difficulty.name());
-            if (value == null) continue;
-            try{
-                score.setBest(difficulty, Integer.parseInt(value.trim()));
-            } catch (NumberFormatException e){
-
+            for (GameMap map : GameMap.values()){
+                String value = saved.getProperty(HighScore.key(difficulty, map));
+                if (value == null && map == GameMap.OPEN) {
+                    value = saved.getProperty(difficulty.name());
+                }
+                if (value == null) continue;
+                try{
+                    score.setBest(difficulty, map, Integer.parseInt(value.trim()));
+                } catch (NumberFormatException e){
+                    // damaged entry; keep 0
+                }
             }
         }
         return score;
@@ -51,7 +57,10 @@ public class HighScoreFile {
     public void save(HighScore score){
         Properties toSave = new Properties();
         for (Difficulty difficulty : Difficulty.values()){
-            toSave.setProperty(difficulty.name(), String.valueOf(score.getBest(difficulty)));
+            for (GameMap map : GameMap.values()){
+                toSave.setProperty(HighScore.key(difficulty, map),
+                        String.valueOf(score.getBest(difficulty, map)));
+            }
         }
         try{
             Files.createDirectories(path.getParent());
