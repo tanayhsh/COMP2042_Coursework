@@ -17,42 +17,53 @@ public class HighScoreTest {
     @Test
     void everyDifficultyStartsAtZero(){
         for (Difficulty difficulty: Difficulty.values()){
-            assertEquals(0, score.getBest(difficulty));
+            for(GameMap map : GameMap.values()){
+                assertEquals(0, score.getBest(difficulty, map));
+            }
         }
     }
 
     @Test
     void higherScoreChangesBestScoreValue(){
-        assertTrue(score.submit(Difficulty.NORMAL, 40));
-        assertEquals(40, score.getBest(Difficulty.NORMAL));
+        assertTrue(score.submit(Difficulty.NORMAL, GameMap.OPEN, 40));
+        assertEquals(40, score.getBest(Difficulty.NORMAL, GameMap.OPEN));
     }
 
     @Test
     void lowerOrEqualDoesntChangeBestScoreValue(){
-        score.submit(Difficulty.NORMAL, 40);
-        assertFalse(score.submit(Difficulty.NORMAL, 25));
-        assertFalse(score.submit(Difficulty.NORMAL, 40));
-        assertEquals(40, score.getBest(Difficulty.NORMAL));
+        score.submit(Difficulty.NORMAL, GameMap.OPEN, 40);
+        assertFalse(score.submit(Difficulty.NORMAL, GameMap.OPEN, 25));
+        assertFalse(score.submit(Difficulty.NORMAL, GameMap.OPEN, 40));
+        assertEquals(40, score.getBest(Difficulty.NORMAL, GameMap.OPEN));
     }
 
     @Test
     void scoringZeroHasNoEffectOnBestScore(){
-        assertFalse(score.submit(Difficulty.EASY, 0));
+        assertFalse(score.submit(Difficulty.EASY, GameMap.OPEN, 0));
     }
 
     @Test
     void differentDifficultyGotDifferentBestScores(){
-        score.submit(Difficulty.EASY, 100);
-        score.submit(Difficulty.NORMAL, 50);
-        score.submit(Difficulty.HARD, 30);
-        assertEquals(100, score.getBest(Difficulty.EASY));
-        assertEquals(50, score.getBest(Difficulty.NORMAL));
-        assertEquals(30, score.getBest(Difficulty.HARD));
+        score.submit(Difficulty.EASY, GameMap.OPEN, 100);
+        score.submit(Difficulty.NORMAL, GameMap.OPEN, 50);
+        score.submit(Difficulty.HARD ,GameMap.OPEN, 30);
+        assertEquals(100, score.getBest(Difficulty.EASY, GameMap.OPEN));
+        assertEquals(50, score.getBest(Difficulty.NORMAL, GameMap.OPEN));
+        assertEquals(30, score.getBest(Difficulty.HARD, GameMap.OPEN));
     }
 
     @Test
     void negativeValueIsTreatedAsZero(){
-        score.setBest(Difficulty.NORMAL, -5);
-        assertEquals(0, score.getBest(Difficulty.NORMAL));
+        score.setBest(Difficulty.NORMAL, GameMap.OPEN, -5);
+        assertEquals(0, score.getBest(Difficulty.NORMAL, GameMap.OPEN));
+    }
+
+    @Test
+    void differentMapsGotDifferentHighScores(){
+        score.submit(Difficulty.NORMAL, GameMap.OPEN, 20);
+        score.submit(Difficulty.NORMAL, GameMap.MAZE, 25);
+        assertEquals(20, score.getBest(Difficulty.NORMAL, GameMap.OPEN));
+        assertEquals(25, score.getBest(Difficulty.NORMAL, GameMap.MAZE));
+        assertEquals(0, score.getBest(Difficulty.NORMAL, GameMap.BOX));
     }
 }

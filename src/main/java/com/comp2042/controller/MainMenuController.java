@@ -33,16 +33,15 @@ public class MainMenuController {
     private void initialize(){
         cmb_difficulty.getItems().setAll(Difficulty.values());
         cmb_difficulty.setValue(Difficulty.EASY);
-        cmb_difficulty.setOnAction(event -> updateDifficultyInfo());
+        cmb_difficulty.setOnAction(event -> updateInfo());
 
         cmb_map.getItems().setAll(GameMap.values());
         cmb_map.setValue(GameMap.OPEN);
-        cmb_map.setOnAction(event -> updateMapInfo());
+        cmb_map.setOnAction(event -> updateInfo());
 
-        updateDifficultyInfo();
-        updateMapInfo();
+        updateInfo();
 
-        viewManager.getPrimaryStage().setOnShown(event -> updateDifficultyInfo());
+        viewManager.getPrimaryStage().setOnShown(event -> updateInfo());
     }
 
     private Difficulty selectedDifficulty(){
@@ -86,14 +85,11 @@ public class MainMenuController {
         return viewManager;
     }
 
-    private void updateDifficultyInfo(){
+    private void updateInfo(){
         Difficulty difficulty = selectedDifficulty();
-        lbl_difficultyInfo.setText(difficulty.getDescription()
-                + "     Personal Best: " + Main.getHighScore().getBest(difficulty));
-    }
-
-    private void updateMapInfo(){
         GameMap map = selectedMap();
+        lbl_difficultyInfo.setText(difficulty.getDescription()
+                + "     Personal Best: " + Main.getHighScore().getBest(difficulty, map));
         lbl_mapInfo.setText(map.getDescription());
     }
 }
