@@ -179,4 +179,9 @@ public enum GameMap {
         Arrays.fill(rows, ".".repeat(size));
         return rows;
     }
+
+    @Override
+    public String toString(){
+        return getName();
+    }
 }
