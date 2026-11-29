@@ -1,5 +1,6 @@
 package com.comp2042.controller;
 
+import com.comp2042.Main;
 import com.comp2042.model.*;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.model.coin.CoinEffectContext;
@@ -7,6 +8,7 @@ import com.comp2042.model.coin.CoinFactory;
 import com.comp2042.model.coin.RedCoin;
 import com.comp2042.view.GameView;
 import com.comp2042.view.Sound;
+import com.comp2042.view.ViewManager;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -138,9 +140,9 @@ public class GameController implements CoinEffectContext{
         if (event.getCode().equals(KeyCode.ESCAPE)) {
             animation.stop();
             paused = false;
-            MainMenuController mainMenuController = new MainMenuController();
-            mainMenuController.getViewManager().getPrimaryStage().show();
-            mainMenuController.getViewManager().getGameStage().close();
+            ViewManager viewManager = Main.getViewManager();
+            viewManager.getPrimaryStage().show();
+            viewManager.getGameStage().close();
         }
 
         if (event.getCode() == KeyCode.M){

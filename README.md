@@ -134,6 +134,9 @@ The Maven wrapper (`mvnw`) is included, so Maven does not need to be installed. 
 | Difficulty, GameMap | Display names and `toString()` | Dropdowns show "Normal" not `NORMAL` |
 | MainMenu.fxml, styling.css | Two labelled dropdowns; layout moved up; toggle button styles removed | Menu UI |
 | GameController | `lastKey` replaced by `movedKey` (direction of the last actual move); `valKey()` reuses `Direction.isOpposite()`; duplicate turn block | Fixes quick-turn reversal; one source of truth for turn rules |
+| Resources | Removed unused `SnakeLogo.png`, `kenvector_future.ttf` and `green_button04.png` | Dead resources; nothing in the code or CSS used them |
+| GameController | ESC uses `Main.getViewManager()` directly | Previously created an unused `MainMenuController` just to reach the view manager |
+| Snake | Self-collision limit `> 4` named `MIN_LENGTH_TO_HIT_SELF` with an explanation | Magic number; investigated and confirmed correct (a snake shorter than 5 can't hit anything but its tail) |
 
 ### Bugs fixed
 | Bug | Location | Cause | Fix |
@@ -194,7 +197,7 @@ Enums (`Direction`, `Difficulty`, `CoinType`, `GameMap`) replace magic character
 #### Unit tests (JUnit 5)
 | Test class | Package | What it covers |
 |---|---|---|
-| SnakeTest | `model` | Starting position; movement; wall death; wrapping in all four directions; obstacle death; wrap onto obstacle regression; no duplicate body segment under the head on death; head keeps its previous direction when a move kills the snake |
+| SnakeTest | `model` | Starting position; movement; wall death; wrapping in all four directions; obstacle death; wrap onto obstacle regression; no duplicate body segment under the head on death; head keeps its previous direction when a move kills the snake ; self collision on a long snake|
 | ObstacleTest | `model` | Spawned obstacles stay inside the grid, never stack, and respect the safe zone around the head; reset clears silver obstacles but keeps map walls; walls don't count as spawned; silver obstacles never land on walls; `isBlocked()` covers walls and silver obstacles; `getObstacles()` returns a copy |
 | GameTest | `model` | Coins to win calculation; one deducted per silver obstacle; reset restores it; win detection on small boards; difficulty speed and border settings; map walls reduce coins to win and reset keeps that deduction; Open is the default map; walled map on a non 20×20 board is rejected |
 | DirectionTest | `model` | Opposite directions detected; perpendicular and same directions are not opposite; each direction moves exactly one cell |

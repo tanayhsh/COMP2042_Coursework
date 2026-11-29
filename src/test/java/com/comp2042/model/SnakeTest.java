@@ -102,4 +102,17 @@ class SnakeTest {
         assertTrue(snake.isDead());
         assertEquals(Direction.DOWN.getAngle(), snake.getSnakeDir());
     }
+
+    @Test
+    void snakeDiesWhenHitItself(){
+        Snake snake = new Snake(size, size, false, obstacle);
+        snake.move(Direction.LEFT);
+        snake.move(Direction.LEFT);
+        snake.move(Direction.LEFT);
+        snake.move(Direction.UP);
+        snake.move(Direction.RIGHT);
+        assertFalse(snake.isDead());
+        snake.move(Direction.DOWN);
+        assertTrue(snake.isDead());
+    }
 }
