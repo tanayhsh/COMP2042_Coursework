@@ -81,10 +81,6 @@ public class MainMenuController {
         gameView.attachTo(gamePane);
     }
 
-    public ViewManager getViewManager() {
-        return viewManager;
-    }
-
     private void updateInfo(){
         Difficulty difficulty = selectedDifficulty();
         GameMap map = selectedMap();
