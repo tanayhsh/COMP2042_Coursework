@@ -4,8 +4,39 @@
 https://github.com/tanayhsh/COMP2042_Coursework
 
 ## Compilation Instructions
-(to be added later)
+### Requirements
+- **JDK 21 or newer** (the project compiles with `release 21`; tested with JDK 25)
+- No separate JavaFX install needed: JavaFX 25.0.1 and JUnit 5 are downloaded automatically by Maven
+- Internet connection needed for first time, so Maven can download dependencies
 
+### Run in IntelliJ IDEA
+1. **File → Open** and select the project folder (the one containing `pom.xml`)
+2. Wait for Maven to finish importing (progress bar at the bottom right)
+3. Make sure the project SDK is JDK 21 or newer: **File → Project Structure → Project → SDK**
+4. Run the game: open the **Maven** panel (on right side) → **Plugins → javafx → javafx:run**
+    (or right click `src/main/java/com/comp2042/Main.java` → **Run 'Main.main()'**)
+
+### Run the tests in intelliJ
+Right click `src/test/java` → **Run 'Tests in java"**
+
+### Run from command line
+Open a terminal in the project folder, then:
+
+| System | Run the game | Run the tests |
+|---|---|---|
+| Windows (PowerShell) | `.\mvnw javafx:run` | `.\mvnw test` |
+| Windows (Command Prompt) | `mvnw javafx:run` | `mvnw test` |
+| macOS / Linux | `./mvnw javafx:run` | `./mvnw test` |
+
+The Maven wrapper (`mvnw`) is included, so Maven does not need to be installed. On macOS / Linux, if you get "permission denied", run `chmod +x mvnw` once first.
+
+### Notes
+- High scores are saved to `.snakegame/highscores.properties` in your home folder:
+  - Windows: `C:\Users\<name>\.snakegame\`
+  - macOS: `/Users/<name>/.snakegame/` (hidden folder: press `Cmd+Shift+.` in Finder to show it)
+
+  Delete this file to reset the scores.
+- If running `Main` directly in IntelliJ reports missing JavaFX runtime components, use the `javafx:run` Maven goal instead
 
 ## Implemented and Working Properly
 ### Controls
@@ -102,6 +133,7 @@ https://github.com/tanayhsh/COMP2042_Coursework
 | MainMenuController | Difficulty buttons replaced by a dropdown; new map dropdown; both filled from their enums; one `updateInfo()` refreshes descriptions and personal best | Six map buttons didn't fit; dropdowns grow automatically |
 | Difficulty, GameMap | Display names and `toString()` | Dropdowns show "Normal" not `NORMAL` |
 | MainMenu.fxml, styling.css | Two labelled dropdowns; layout moved up; toggle button styles removed | Menu UI |
+| GameController | `lastKey` replaced by `movedKey` (direction of the last actual move); `valKey()` reuses `Direction.isOpposite()`; duplicate turn block | Fixes quick-turn reversal; one source of truth for turn rules |
 
 ### Bugs fixed
 | Bug | Location | Cause | Fix |
@@ -130,14 +162,27 @@ https://github.com/tanayhsh/COMP2042_Coursework
 | Head looked detached from the body after dying | `Snake.move()` | Direction was updated before the death check, so the head was drawn facing the obstacle even though it never moved | Restore the previous direction when the head is moved back on death |
 | Tail flashed the wrong direction when wrapping across an edge | `GameView.drawBody()` | Tail rotation only checked for a neighbour 1 cell away, so wrapping to the opposite side missed every check and fell back to right | Updated tailRotation() to treat opposite edge segments as adjacent neighbours |
 | Pressing right first made the snake move left | `GameController.handle()` | Any arrow key started the game, but right was then rejected as a reversal, so the snake kept its starting direction (left) | Only start the game when the pressed direction will actually be used |
-| After TAB restart, the wrong direction was blocked | `GameController.reset()` | The new snake faces left, but the controller kept the previous game's direction, so it rejected the wrong key as a reversal | Reset `key` and `lastKey` to LEFT in `reset()` |
+| After TAB restart, the wrong direction was blocked | `GameController.reset()` | The new snake faces left, but the controller kept the previous game's direction, so it rejected the wrong key as a reversal | Reset `key` and `movedKey` to LEFT in `reset()` |
+| Two quick turns could reverse the snake into itself | `GameController.valKey()` | Turns were checked against the requested direction, not the one the snake last moved in, so up then right while moving left was accepted | Turns are checked against `movedKey`, the direction of the last actual move, using `Direction.isOpposite()` |
+
+### Refactoring rationale
+The code is split by responsibility (MVC):
+
+* **Model** (`model`, `model.coin`) holds the rules (movement, collisions, coins, maps, difficulty, high score records) and does no drawing, so it is unit-tested without a window.
+* **Controller** (`GameController`, `MainMenuController`) turns input and menu choices into game actions and runs the game loop.
+* **View** (`GameView`, `EntityManager`, `Sound`, `ViewManager`) handles drawing, images, audio and windows, and no longer reads controller fields.
+* **Storage** (`HighScoreFile`) saves records, separate from the rules in `HighScore`.
+
+Each coin applies its own effect through the small `CoinEffectContext` interface, and `CoinFactory` picks the next coin by weighted random choice. This replaced type checks and an `if/else` chain, so new coins need no controller changes (Open/Closed), any coin can stand in for `Coin` (Liskov), and coins depend on an interface, not `GameController` (Interface Segregation, Dependency Inversion), which also lets effects be tested with a fake.
+
+Enums (`Direction`, `Difficulty`, `CoinType`, `GameMap`) replace magic characters and numbers. Maps are text layouts parsed by one method, and the menu dropdowns are built from the enums, so new options need no new logic. Randomness, file paths and saving are passed in, so tests can use seeded randomness and temporary folders.
 
 ### Package structure
 | Package | Responsibility | Classes |
 |---|---|---|
 | `com.comp2042` | Entry point | Main |
 | `com.comp2042.controller` | Input handling and game loop | GameController, MainMenuController |
-| `com.comp2042.model` | Game logic and state,| CoinType, Difficulty, Direction, Game, GameMap, HighScore, Obstacle, Snake|
+| `com.comp2042.model` | Game logic and state| CoinType, Difficulty, Direction, Game, GameMap, HighScore, Obstacle, Snake|
 | `com.comp2042.model.coin` | Coin types, their effects and how they are created| BlueCoin, Coin, CoinEffectContext, CoinFactory, GoldCoin, RainbowCoin, RedCoin, SilverCoin |
 | `com.comp2042.savedata` | Saving and loading data between sessions | HighScoreFile |
 | `com.comp2042.view` | Drawing, images and windows | EntityManager, GameView, Sound, ViewManager |
@@ -169,10 +214,6 @@ https://github.com/tanayhsh/COMP2042_Coursework
 | High scores | Best shown in the menu and in game; NEW HIGH SCORE! only on a strictly higher score; scores survive closing and reopening; a damaged save file doesn't crash the game |
 | Sound | Coin sound plays; M mutes and shows MUTED; M again unmutes; no stutter when eating coins quickly |
 | Display | Fullscreen with + / = / numpad + and back with -; labels resize; snake drawn at the right size; game over shows the final frame; win stops the game and shows only YOU WON |
-
-#### Running the tests
-- **IntelliJ:** right click `src/test/java` → **Run 'All Tests'**
-- **Command line:** `mvnw test` (Windows) or `./mvnw test` (macOS/Linux)
 
 ## Unexpected Problems
 - **Branching from an unmerged branch:** started a new branch before earlier ones were merged, so it was based on the original code. Recovered by stashing, merging branches in order, and re-applying the stash. Since then every branch is merged before the next is created.
