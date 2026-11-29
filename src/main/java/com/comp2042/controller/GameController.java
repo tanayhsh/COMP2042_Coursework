@@ -24,7 +24,7 @@ public class GameController implements CoinEffectContext{
     private Obstacle obstacle;
 
     private KeyCode key = KeyCode.LEFT;
-    private KeyCode lastKey = KeyCode.LEFT;
+    private KeyCode movedKey = KeyCode.LEFT;
     private boolean keyPressed = false;
     private boolean paused = false;
 
@@ -58,6 +58,7 @@ public class GameController implements CoinEffectContext{
             return;
         } else {
             snake.move(toDirection(key));
+            movedKey = key;
 
             if (!snake.isDead() && snake.ateCoin(coin)) {
                 sound.playCoin();
@@ -111,19 +112,11 @@ public class GameController implements CoinEffectContext{
                 animation.play();
             }
 
-            if (turning && keyPressed){
-                lastKey = key;
+            if (turning && !keyPressed){
                 key = code;
                 keyPressed = true;
-                gameView.turnDir(snake, lastKey, key);
+                gameView.turnDir(snake, movedKey, key);
             }
-        }
-
-        if (!paused && valKey(event.getCode()) && !keyPressed) {
-            lastKey = key;
-            key = event.getCode();
-            keyPressed = true;
-            gameView.turnDir(snake, lastKey, key);
         }
 
         if (event.getCode().equals(KeyCode.P)) {
@@ -145,8 +138,6 @@ public class GameController implements CoinEffectContext{
         if (event.getCode().equals(KeyCode.ESCAPE)) {
             animation.stop();
             paused = false;
-            key = KeyCode.LEFT;
-            lastKey = KeyCode.LEFT;
             MainMenuController mainMenuController = new MainMenuController();
             mainMenuController.getViewManager().getPrimaryStage().show();
             mainMenuController.getViewManager().getGameStage().close();
@@ -158,16 +149,27 @@ public class GameController implements CoinEffectContext{
         }
     }
 
-    private boolean valKey(KeyCode newKey) {
+//    private boolean valKey(KeyCode newKey) {
+//        if (!newKey.isArrowKey()) return false;
+//
+//        // replaced the else block with the switch case to improve readability and also fixed the UP DOWN illegal direct direction reversal
+//        return switch (newKey) {
+//            case LEFT, RIGHT -> key != KeyCode.LEFT && key != KeyCode.RIGHT;
+//            case UP, DOWN ->  key != KeyCode.UP && key != KeyCode.DOWN;
+//            default -> false;
+//        };
+//    }
+    
+    private boolean valKey(KeyCode newKey){
         if (!newKey.isArrowKey()) return false;
-
-        // replaced the else block with the switch case to improve readability and also fixed the UP DOWN illegal direct direction reversal
-        return switch (newKey) {
-            case LEFT, RIGHT -> key != KeyCode.LEFT && key != KeyCode.RIGHT;
-            case UP, DOWN ->  key != KeyCode.UP && key != KeyCode.DOWN;
-            default -> false;
-        };
+        
+        Direction wanted = toDirection(newKey);
+        Direction moved = toDirection(movedKey);
+        
+        return wanted != moved && !wanted.isOpposite(moved);
     }
+    
+    
 
     private void reset() {
 
@@ -180,7 +182,7 @@ public class GameController implements CoinEffectContext{
         animation.setRate(game.getSpeed());
         gameView.resetTurns();
         key = KeyCode.LEFT;
-        lastKey = KeyCode.LEFT;
+        movedKey = KeyCode.LEFT;
         keyPressed = false;
         paused = false;
         gameView.showPaused(false);
