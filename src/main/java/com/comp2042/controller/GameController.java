@@ -148,17 +148,6 @@ public class GameController implements CoinEffectContext{
             gameView.showMuted(muted);
         }
     }
-
-//    private boolean valKey(KeyCode newKey) {
-//        if (!newKey.isArrowKey()) return false;
-//
-//        // replaced the else block with the switch case to improve readability and also fixed the UP DOWN illegal direct direction reversal
-//        return switch (newKey) {
-//            case LEFT, RIGHT -> key != KeyCode.LEFT && key != KeyCode.RIGHT;
-//            case UP, DOWN ->  key != KeyCode.UP && key != KeyCode.DOWN;
-//            default -> false;
-//        };
-//    }
     
     private boolean valKey(KeyCode newKey){
         if (!newKey.isArrowKey()) return false;
