@@ -15,6 +15,7 @@ public class Snake {
     private boolean noBorder;
     private Obstacle obstacle;
     private int snakeDir = 270;
+    private static final int MIN_LENGTH_TO_HIT_SELF = 5;
 
     public Snake(int x, int y, boolean noBorder, Obstacle obstacle) {
         this.obstacle = obstacle;
@@ -59,7 +60,7 @@ public class Snake {
             snakeDir = previousDir;
         }
 
-        if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
+        if (body.size() >= MIN_LENGTH_TO_HIT_SELF && hitSelf() && !body.get(0).equals(head)) {
             dead = true;
         }
     }
