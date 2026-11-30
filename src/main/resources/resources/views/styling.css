@@ -1,10 +1,3 @@
-@font-face {
-    src: url("res/SFPixelateShaded-Bold.ttf");
-}
-@font-face {
-    src: url("res/SFPixelate.ttf");
-}
-
 .root {
     -fx-background-color: White;
 }
@@ -62,7 +55,7 @@
 }
 #scoreLabel {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 20;
+    -fx-font-size: 14;
     -fx-background-color: rgba(255, 255, 255, 0.8);
     -fx-background-radius: 6;
     -fx-padding: 2 10 2 10;
