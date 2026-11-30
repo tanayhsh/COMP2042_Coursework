@@ -169,6 +169,7 @@ The Maven wrapper (`mvnw`) is included, so Maven does not need to be installed. 
 | Two quick turns could reverse the snake into itself | `GameController.valKey()` | Turns were checked against the requested direction, not the one the snake last moved in, so up then right while moving left was accepted | Turns are checked against `movedKey`, the direction of the last actual move, using `Direction.isOpposite()` |
 | `mvnw` failed from the command line | `.mvn/wrapper/maven-wrapper.properties` | The wrapper's download URL used Maven version "3", which doesn't exist | Pointed it to Maven 3.9.9 |
 | Score and messages hard to read on some maps | `styling.css`, `GameView` | Dark text was drawn directly over black map walls (e.g. Box) | Labels have a semi-transparent light background |
+| Pixel fonts never loaded (menu and labels showed a default font) | `styling.css` `@font-face` | JavaFX can't load CSS font files from a path containing spaces | Fonts are loaded in `ViewManager` with `Font.loadFont()` |
 
 ### Refactoring rationale
 The code is split by responsibility (MVC):
