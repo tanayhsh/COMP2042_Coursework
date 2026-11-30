@@ -56,7 +56,7 @@ public class MainMenuController {
     @FXML
     private void initialize(){
         cmb_difficulty.getItems().setAll(Difficulty.values());
-        cmb_difficulty.setValue(Difficulty.EASY);
+        cmb_difficulty.setValue(Difficulty.NORMAL);
         cmb_difficulty.setOnAction(event -> updateInfo());
 
         cmb_map.getItems().setAll(GameMap.values());

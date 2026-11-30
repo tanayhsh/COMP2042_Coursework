@@ -12,6 +12,8 @@ import java.util.Random;
  * <p>
  * The obstacles stay till the game is restarted. Only one batch can be on the board per game: {@link CoinFactory} won't
  * spawn another silver coin while silver obstacles are already spawned on the map. Map walls don't count towards this
+ *
+ * @author Tanay Hilesh Shah
  */
 public class SilverCoin extends Coin{
 
