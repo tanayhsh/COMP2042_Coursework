@@ -78,10 +78,11 @@ public class GameView {
 
         pausedLabel = new Label("Paused");
         pausedLabel.setFont(new Font("Ariel", 20));
+        pausedLabel.setStyle("-fx-font-size: 16; -fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 6; -fx-padding: 2 8 2 8;");
         pausedLabel.setVisible(false);
 
         muteLabel = new Label("Mute");
-        muteLabel.setStyle("-fx-font-size: 16;");
+        muteLabel.setStyle("-fx-font-size: 16; -fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 6; -fx-padding: 2 8 2 8;");
         muteLabel.setVisible(false);
 
         newHighScoreLabel = new Label("NEW HIGH SCORE");
