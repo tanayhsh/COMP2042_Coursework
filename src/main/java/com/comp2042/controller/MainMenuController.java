@@ -23,6 +23,7 @@ public class MainMenuController {
     @FXML private Label lbl_difficultyInfo;
     @FXML private Label lbl_mapInfo;
     @FXML private CheckBox chk_powerUp;
+    @FXML private Label lbl_best;
 
 
     private Scene gameScene;
@@ -84,8 +85,8 @@ public class MainMenuController {
     private void updateInfo(){
         Difficulty difficulty = selectedDifficulty();
         GameMap map = selectedMap();
-        lbl_difficultyInfo.setText(difficulty.getDescription()
-                + "     Personal Best: " + Main.getHighScore().getBest(difficulty, map));
+        lbl_difficultyInfo.setText(difficulty.getDescription());
         lbl_mapInfo.setText(map.getDescription());
+        lbl_best.setText("Personal Best: " + Main.getHighScore().getBest(difficulty, map));
     }
 }

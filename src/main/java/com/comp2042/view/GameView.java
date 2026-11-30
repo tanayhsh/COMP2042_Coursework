@@ -73,7 +73,6 @@ public class GameView {
         scoreLabel = new Label();
         scoreLabel.setId("scoreLabel");
         scoreLabel.getStylesheets().add(css);
-        scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
 
         pausedLabel = new Label("Paused");
@@ -119,7 +118,7 @@ public class GameView {
         }
 
         String bigLabel = fullScreen ? "fx-font-size 50;" : "fx-font-size-15";
-        String scoreSize = fullScreen ? "fx-font-size 35;" : "fx-font-size-15";
+        String scoreSize = fullScreen ? "fx-font-size 35;" : "fx-font-size-14";
         gameOverLabel.setStyle(bigLabel);
         gameWonLabel.setStyle(bigLabel);
         scoreLabel.setStyle(scoreSize);

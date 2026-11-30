@@ -1,18 +1,20 @@
 package com.comp2042.view;
 
-import com.comp2042.Main;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 
 public class ViewManager {
 
     private static final String mainMenuFXML = "/resources/views/MainMenu.fxml";
+    private static final String FONT_FOLDER = "/resources/views/res/";
 
     private final Stage primaryStage;
     private AnchorPane root;
@@ -26,6 +28,7 @@ public class ViewManager {
     }
 
     public void initializeMainMenu() {
+        loadFonts();
         URL location = ViewManager.class.getResource(mainMenuFXML);
         if (location == null){
             throw new IllegalStateException("Main menu FXML not found at " + mainMenuFXML);
@@ -60,5 +63,19 @@ public class ViewManager {
 
     public Stage getGameStage() {
         return gameStage;
+    }
+
+    private static void loadFonts() {
+        for (String file : new String[] {"SFPixelate.ttf", "SFPixelateShaded-Bold.ttf"}) {
+            try (InputStream in = ViewManager.class.getResourceAsStream(FONT_FOLDER + file)) {
+                if (in == null) {
+                    System.err.println("Font file not found: " + FONT_FOLDER + file);
+                } else if (Font.loadFont(in, 12) == null) {
+                    System.err.println("Font file found but could not be read: " + file);
+                }
+            } catch (IOException e) {
+                System.err.println("Could not open font: " + file + " (" + e.getMessage() + ")");
+            }
+        }
     }
 }
