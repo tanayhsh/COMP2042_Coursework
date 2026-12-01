@@ -8,14 +8,31 @@ import com.comp2042.view.GameView;
 import com.comp2042.view.ViewManager;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
 
+/**
+ * Runs the main menu, where the player can choose a map and a difficulty for that map, turn power ups on or off, and
+ * start a game
+ * <p>
+ * The menu's layout lives off the code in {@code MainMenu.fxml}; this class only handles what happens when the player
+ * uses it. The dropdown menu are filled straight from the {@link Difficulty} and {@link GameMap} enums, so any map can
+ * have any difficulty.
+ *
+ * @author Tanay Hilesh Shah
+ */
 public class MainMenuController {
 
+    /**
+     * board width
+     */
     private static final int X_VALUE = 20;
+    /**
+     * board height
+     */
     private static final int Y_VALUE = 20;
 
     @FXML private ComboBox<Difficulty> cmb_difficulty;
@@ -25,15 +42,27 @@ public class MainMenuController {
     @FXML private CheckBox chk_powerUp;
     @FXML private Label lbl_best;
 
-
     private Scene gameScene;
 
     private ViewManager viewManager = Main.getViewManager();
 
+    /**
+     * Creates the menu controller. JavaFX calls this automatically when it loads {@code MainMenu.fxml}
+     */
+    public MainMenuController(){
+    }
+
+    /**
+     * Fills the dropdown menu and picks the choices picked by the player. JavaFX calls this automatically once the FXML
+     * has loaded
+     * <p>
+     * The text under the dropdowns is refreshed per map per difficulty. Personal best is also updated to show the
+     * personal best per map per difficulty
+     */
     @FXML
     private void initialize(){
         cmb_difficulty.getItems().setAll(Difficulty.values());
-        cmb_difficulty.setValue(Difficulty.EASY);
+        cmb_difficulty.setValue(Difficulty.NORMAL);
         cmb_difficulty.setOnAction(event -> updateInfo());
 
         cmb_map.getItems().setAll(GameMap.values());
@@ -45,14 +74,26 @@ public class MainMenuController {
         viewManager.getPrimaryStage().setOnShown(event -> updateInfo());
     }
 
+    /**
+     * Gets the difficulty currently chosen in the dropdown menu
+     * @return the selected difficulty
+     */
     private Difficulty selectedDifficulty(){
         return cmb_difficulty.getValue();
     }
 
+    /**
+     * Gets the map currently chosen in the dropdown menu
+     * @return the selected map
+     */
     private GameMap selectedMap(){
         return cmb_map.getValue();
     }
 
+    /**
+     * Starts the game with the chosen difficulty and the chosen map. Called by the Start Button which opens the game
+     * window and hides the menu
+     */
     public void handleStart() {
         viewManager.initGameStage();
 
@@ -63,6 +104,13 @@ public class MainMenuController {
         gameStage.show();
     }
 
+    /**
+     * Builds everything a new game need and integrates it
+     * @param gameStage     the window the where the game is shown
+     * @param difficulty    the chosen difficulty
+     * @param powerUp       whether power up coins appear or not
+     * @param map           the chosen map
+     */
     private void launchSnake(Stage gameStage, Difficulty difficulty, boolean powerUp, GameMap map) {
         Game game = new Game(X_VALUE, Y_VALUE, powerUp, difficulty, map);
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
@@ -82,6 +130,10 @@ public class MainMenuController {
         gameView.attachTo(gamePane);
     }
 
+    /**
+     * Updates the information under the dropdown menus in the main menu: it shows a description of the chosen map,
+     * a description of  the chosen difficulty and the personal best for that map on that difficulty
+     */
     private void updateInfo(){
         Difficulty difficulty = selectedDifficulty();
         GameMap map = selectedMap();
