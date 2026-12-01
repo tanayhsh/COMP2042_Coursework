@@ -9,6 +9,7 @@ import java.net.URL;
  * <p>
  * The coin sound is loaded once the game starts and reused everytime, so playing it is instant, Keeping audio in its
  * own class means the controller only has to say "a coin was eaten", and the rules of the game never deal with sound
+ * @author Tanay Hilesh Shah
  */
 public class Sound {
 
