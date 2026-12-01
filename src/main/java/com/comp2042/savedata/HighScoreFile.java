@@ -11,18 +11,45 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
+/**
+ * Saves valid high scores to a file and loads them back, so they're kept in between games.
+ * <p>
+ * Scores are stored as simple {@code KEY = value} lines, eg {@code NORMAL.PILLARS = 20}. This class only deals with
+ * the file; rules about what counts as a record is in {@link HighScore}
+ * <p>
+ * Problems are handled gently: a missing file just means no score yet, a damaged line is skipped, and if saving fails
+ * a warning is printed out and the game carries on
+ *
+ * @author Tanay Hilesh Shah
+ */
 public class HighScoreFile {
 
     private final Path path;
 
+    /**
+     * Sets up saving and loading for a specific file. Tests use this with a temporary folder so real records remain
+     * untouched.
+     * @param path the file to read and write from
+     */
     public HighScoreFile(Path path){
         this. path = path;
     }
 
+    /**
+     * Gets the file the game uses: {@code .snakegame/highscores.properties} inside the player folder home. Using the
+     * home folder means it will work on any computer, with no paths written to code
+     * @return a high score file in the user's home folder
+     */
     public static HighScoreFile inUserHome(){
         return new HighScoreFile(Path.of(System.getProperty("user.home"), ".snakegame", "highscores.properties"));
     }
 
+    /**
+     * Loads the saved high scores
+     * <p>
+     *  If there's no file every high score starts at zero. Lines that aren't valid numbers are ignored.
+     * @return the saved score, or all zero is there is none
+     */
     public HighScore load(){
         HighScore score = new HighScore();
         if (!Files.exists(path)){
@@ -54,6 +81,12 @@ public class HighScoreFile {
         return score;
     }
 
+    /**
+     * Saves every high score to the file, creating its folder if need be
+     * <p>
+     * If saving fails, a warning is printed instead of crashing
+     * @param score the high score to save
+     */
     public void save(HighScore score){
         Properties toSave = new Properties();
         for (Difficulty difficulty : Difficulty.values()){
