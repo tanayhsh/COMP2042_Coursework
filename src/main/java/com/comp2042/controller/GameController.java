@@ -131,7 +131,7 @@ public class GameController implements CoinEffectContext{
     }
 
     /**
-     *
+     * Turns an arrow key into the matching {@link Direction}.
      * @param code  the key that was pressed
      * @return the direction for that key, or left for everything else
      */

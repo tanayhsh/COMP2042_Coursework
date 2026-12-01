@@ -72,7 +72,7 @@ public class GameView {
 
     /**
      * Sets up a view for a given game, with room to track turns on every cell
-     * @param game
+     * @param game the game bi=eing shown
      */
     public GameView(Game game) {
         this.game = game;

@@ -27,7 +27,7 @@ import javafx.stage.Stage;
 public class MainMenuController {
 
     /**
-     * boaed width
+     * board width
      */
     private static final int X_VALUE = 20;
     /**
@@ -45,6 +45,12 @@ public class MainMenuController {
     private Scene gameScene;
 
     private ViewManager viewManager = Main.getViewManager();
+
+    /**
+     * Creates the menu controller. JavaFX calls this automatically when it loads {@code MainMenu.fxml}
+     */
+    public MainMenuController(){
+    }
 
     /**
      * Fills the dropdown menu and picks the choices picked by the player. JavaFX calls this automatically once the FXML

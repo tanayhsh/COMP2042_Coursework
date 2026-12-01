@@ -188,7 +188,7 @@ public class Snake {
     /**
      * Turns wrapping through the edges on or off. Used by the blue coin and the EASY difficulty, if by the blue coin
      * it's turned off after the next coin is eaten
-     * @param ign
+     * @param ign {@code true} to let the snake pass through the edges
      */
     public void ignoreBorders(boolean ign) {
         ignoreBorders = ign;

@@ -30,6 +30,12 @@ public class Main extends Application {
     private static final HighScore highScore = highScoreFile.load();
 
     /**
+     * Creates the app. JavaFX calls this automatically when the game  is launched
+     */
+    public Main(){
+    }
+
+    /**
      * Called by JavaFX when the app starts: sets up the window manager and shows the main menu
      * @param primaryStage the window JavaFX creates for the app
      */
