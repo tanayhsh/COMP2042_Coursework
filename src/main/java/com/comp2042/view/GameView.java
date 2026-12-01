@@ -15,13 +15,21 @@ import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-import java.util.List;
 
 import java.awt.*;
+import java.util.List;
 
+/**
+ * Draws the game and its on-screen messages
+ * <p>
+ * Each frame it paints on the board, coin, snake and the obstacles onto a canvas. It also owns the labels (score,
+ * game over, paused, etc) and handles switchingto fullscreen. It never makes the game decisions itself: the controller
+ * tells it what to show
+ *
+ * @author Tanay Hilesh Shah
+ */
 public class GameView {
 
     private Canvas gridCanvas;
@@ -31,26 +39,54 @@ public class GameView {
     private Label gameWonLabel;
     private Label scoreLabel;
     private Label pausedLabel;
-    private Label muteLabel;
+    private Label mutedLabel;
     private Label newHighScoreLabel;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
     private Game game;
+
+    /**
+     * The window's starting width and height, used to scale to fullscreen
+     */
     private double initX;
     private double initY;
+
+    /**
+     * How much bigger everything is drawn in fullscreen (1 in a normal window)
+     */
     private double fullScale = 1;
     private boolean fullSize = false;
+
+    /**
+     * Remembers where the snake turned, and which way, so the corner entity can be drawn
+     */
     private final int[][] turnArray;
     private final EntityManager entity = new EntityManager();
     private int bestScore;
-    private static final Color wall_colour = Color.web("#555555");
 
+    /**
+     * Color for the obstacles added by silver coins, so they are not the same color as the walls
+     */
+    private static final Color spawn_colour = Color.web("#555555");
+
+    /**
+     * Sets up a view for a given game, with room to track turns on every cell
+     * @param game
+     */
     public GameView(Game game) {
         this.game = game;
         this.turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
+    /**
+     * Created the canvas and all the labels, and draws the first frame. Must be called before
+     * {@link #attachTo(StackPane)}
+     * @param scene     the scene the game is shown in, it sets the canvas size
+     * @param snake     the snake to draw
+     * @param coin      the first coin
+     * @param obstacle  the walls and obstacles
+     */
     public void makeScene(Scene scene, Snake snake, Coin coin, Obstacle obstacle) {
         Scene gameScene = scene;
         gridCanvas = new Canvas(gameScene.getWidth(), gameScene.getHeight());
@@ -76,13 +112,12 @@ public class GameView {
         scoreLabel.setVisible(true);
 
         pausedLabel = new Label("Paused");
-        pausedLabel.setFont(new Font("Ariel", 20));
         pausedLabel.setStyle("-fx-font-size: 16; -fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 6; -fx-padding: 2 8 2 8;");
         pausedLabel.setVisible(false);
 
-        muteLabel = new Label("Mute");
-        muteLabel.setStyle("-fx-font-size: 16; -fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 6; -fx-padding: 2 8 2 8;");
-        muteLabel.setVisible(false);
+        mutedLabel = new Label("Muted");
+        mutedLabel.setStyle("-fx-font-size: 16; -fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 6; -fx-padding: 2 8 2 8;");
+        mutedLabel.setVisible(false);
 
         newHighScoreLabel = new Label("NEW HIGH SCORE");
         newHighScoreLabel.setStyle("-fx-font-size: 24; -fx-text-fill: #d4a017;");
@@ -91,14 +126,30 @@ public class GameView {
         updateScoreLabel();
     }
 
+    /**
+     * Shows or hides the PAUSED message
+     * @param paused {@code true} to show it
+     */
     public void showPaused(boolean paused) {
         pausedLabel.setVisible(paused);
     }
 
+    /**
+     * Shows or hides the MUTED message
+     * @param muted {@code true} to show it
+     */
     public void showMuted(boolean muted) {
-        muteLabel.setVisible(muted);
+        mutedLabel.setVisible(muted);
     }
 
+    /**
+     * Switches between fullscreen and a normal window, scaling the board and text to fit
+     * @param fullScreen        {@code true} for fullscreen, {@code false} for normal window
+     * @param primaryStage      the game window
+     * @param obstacle          the walls and obstacles, to redraw
+     * @param snake             the snake, to redraw
+     * @param coin              the coin, to redraw
+     */
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snake, Coin coin) {
         primaryStage.setFullScreen(fullScreen);
 
@@ -117,8 +168,8 @@ public class GameView {
             fullSize = false;
         }
 
-        String bigLabel = fullScreen ? "fx-font-size 50;" : "fx-font-size-15";
-        String scoreSize = fullScreen ? "fx-font-size 35;" : "fx-font-size-14";
+        String bigLabel = fullScreen ? "fx-font-size 50;" : "fx-font-size: 15";
+        String scoreSize = fullScreen ? "fx-font-size 35;" : "fx-font-size: 14";
         gameOverLabel.setStyle(bigLabel);
         gameWonLabel.setStyle(bigLabel);
         scoreLabel.setStyle(scoreSize);
@@ -126,6 +177,13 @@ public class GameView {
         drawGrid(coin, snake, obstacle);
     }
 
+    /**
+     * Draws one full frame: the background, the coin, the snake, then the walls and silver coin obstacles in different
+     * colors
+     * @param coin          the coin to draw
+     * @param snake         the snake to draw
+     * @param obstacle      the wall and obstacle to redraw
+     */
     public void drawGrid(Coin coin, Snake snake, Obstacle obstacle) {
         gc.setFill(game.getColor());
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
@@ -144,12 +202,16 @@ public class GameView {
             gc.fillRect(point.x * game.getCellSize() * fullScale, point.y * game.getCellSize() * fullScale, game.getCellSize() * fullScale, game.getCellSize() * fullScale);
         }
 
-        gc.setFill(wall_colour);
+        gc.setFill(spawn_colour);
         for (Point point : obstacle.getSpawned()) {
             gc.fillRect(point.x * game.getCellSize() * fullScale, point.y * game.getCellSize() * fullScale, game.getCellSize() * fullScale, game.getCellSize() * fullScale);
         }
     }
 
+    /**
+     * Draws the snake's head, turned to face the way its moving.
+     * @param snake the snake whose head to redraw
+     */
     private void drawHead(Snake snake) {
         entity.getHead().setRotate(snake.getSnakeDir());
         SnapshotParameters params = new SnapshotParameters();
@@ -158,6 +220,16 @@ public class GameView {
         gc.drawImage(rotatedImage, (snake.getHead().x * game.getCellSize()) * fullScale, (snake.getHead().y * game.getCellSize()) * fullScale, game.getCellSize() * fullScale, game.getCellSize() * fullScale);
     }
 
+    /**
+     * Draws one piece of the snake's body
+     * <p>
+     * It picks the right entity for the piece: the tail at the end, a body turn, or a straight piece and rotates them
+     * to match. Once the tail has passed the turn, that corner is forgotten
+     * @param snake     the snake being redrawn
+     * @param body      the snake's body, fetched once per frame
+     * @param point     where this piece is
+     * @param index     the piece's position is the body (0 is the tail)
+     */
     private void drawBody(Snake snake, List<Point> body, Point point, int index) {
         Image rotatedImage;
         if (body.size() <= 1) {
@@ -190,6 +262,13 @@ public class GameView {
         gc.drawImage(rotatedImage, (point.x * game.getCellSize()) * fullScale, (point.y * game.getCellSize()) * fullScale, game.getCellSize() * fullScale, game.getCellSize() * fullScale);
     }
 
+    /**
+     * Remembers a turn at the snake's current head position, so a corner piece is drawn there as the body passes.
+     * The number stored (1 to 4) says which corner turns; 0 means no turn
+     * @param snake the snake that is turning
+     * @param from  the direction that the snake was moving
+     * @param to    the direction its turning to
+     */
     public void turnDir(Snake snake, KeyCode from, KeyCode to) {
 
         int x = snake.getHead().x;
@@ -206,6 +285,10 @@ public class GameView {
         } else turnArray[x][y] = 0;
     }
 
+    /**
+     * Shows GAME OVER when the snake has died, and hides it again after a restart
+     * @param snake     the snake to check
+     */
     public void gameOver(Snake snake) {
         if (snake.isDead() && !gameOverVis) {
             gameOverVis = true;
@@ -216,6 +299,9 @@ public class GameView {
         }
     }
 
+    /**
+     * Shows YOU WON! once the board is filled, and hides it again after a restart
+     */
     public void gameWon() {
         if (game.gameWon() && !gameWonVis) {
             gameWonVis = true;
@@ -226,10 +312,17 @@ public class GameView {
         }
     }
 
+    /**
+     * Updates the score text at the bottom with the current points and the best score
+     */
     public void updateScoreLabel() {
         scoreLabel.setText("Score: " + game.getScorePoints() + "    Personal Best: " + bestScore);
     }
 
+    /**
+     * Sets the best score shown next to the current score
+     * @param best the best score for this difficulty and map
+     */
     public void setBestScore(int best){
         bestScore = best;
         if (scoreLabel != null) {
@@ -237,27 +330,48 @@ public class GameView {
         }
     }
 
+    /**
+     * Shows or hides the NEW HIGH SCORE! message
+     * @param show {@code true} to show it
+     */
     public void showNewHighScore(boolean show){
         newHighScoreLabel.setVisible(show);
     }
 
+    /**
+     * Forgets every remembered turn, so a restarted game has no left-over turn pieces
+     */
     public void resetTurns() {
         for (int[] coloumn : turnArray) {
             java.util.Arrays.fill(coloumn, 0);
         }
     }
 
+    /**
+     * Adds the canvas and all the labels to the window and outs each label in its place: messages at the top, score
+     * at the bottom, MUTED in the corner
+     * @param pane the pane tht fills the game window
+     */
     public void attachTo(StackPane pane) {
-        pane.getChildren().addAll(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel, pausedLabel, muteLabel, newHighScoreLabel);
+        pane.getChildren().addAll(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel, pausedLabel, mutedLabel, newHighScoreLabel);
         pane.setPadding(new Insets(20));
         StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
         StackPane.setAlignment(pausedLabel, Pos.CENTER);
-        StackPane.setAlignment(muteLabel, Pos.TOP_RIGHT);
+        StackPane.setAlignment(mutedLabel, Pos.TOP_RIGHT);
         StackPane.setAlignment(newHighScoreLabel, Pos.CENTER);
     }
 
+    /**
+     * Works out which way the tail entity should point: away from the next piece of the body
+     * <p>
+     * Pieces on opposite edges of the board count as neighbors, so the tail stays correct while the snake wraps
+     * through a border. We keep it static so it can be tested in its own
+     * @param tail  the tail's position
+     * @param next  the body piece just infront of the tail
+     * @return the tail's rotation i degrees (0, 90, 180 or 270)
+     */
     public static int tailRotation(Point tail, Point next) {
         int dx = next.x - tail.x;
         int dy = next.y - tail.y;
