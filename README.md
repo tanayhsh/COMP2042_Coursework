@@ -62,9 +62,12 @@ The Maven wrapper (`mvnw`) is included, so Maven does not need to be installed. 
 
 ## Implemented but Not Working Properly
 - **Obstacle safe zone and wrapping:** the safe zone uses grid distance, so it doesn't account for border wrapping. An obstacle can still appear just across a border when the snake is about to wrap.
+-  **Fullscreen only works during a game:** `+` / `-` switch fullscreen in the game window, but the main menu doesn't respond to them because only the game scene has the key handler.
 
 ## Features Not Implemented
 - **Smooth (60 FPS) movement:** considered, but left out due to time and the risk of new rendering bugs.
+- **Combo score multiplier:** eating coins quickly one after another would build a ×2 or ×3 multiplier. Left out to avoid changing scoring and high scores late in development.
+- **Timed power-ups:** rainbow and blue effects would expire after a few seconds with a visual countdown. Left out due to time; effects currently last until the next coin.
 
 ## New Java Classes
 | Class | Location | Purpose |
@@ -133,7 +136,7 @@ The Maven wrapper (`mvnw`) is included, so Maven does not need to be installed. 
 | MainMenuController | Difficulty buttons replaced by a dropdown; new map dropdown; both filled from their enums; one `updateInfo()` refreshes descriptions and personal best | Six map buttons didn't fit; dropdowns grow automatically |
 | Difficulty, GameMap | Display names and `toString()` | Dropdowns show "Normal" not `NORMAL` |
 | MainMenu.fxml, styling.css | Two labelled dropdowns; layout moved up; toggle button styles removed | Menu UI |
-| GameController | `lastKey` replaced by `movedKey` (direction of the last actual move); `valKey()` reuses `Direction.isOpposite()`; duplicate turn block | Fixes quick-turn reversal; one source of truth for turn rules |
+| GameController | `lastKey` replaced by `movedKey` (direction of the last actual move); `valKey()` reuses `Direction.isOpposite()`; duplicate turn block removed| Fixes quick-turn reversal; one source of truth for turn rules |
 | Resources | Removed unused `SnakeLogo.png`, `kenvector_future.ttf` and `green_button04.png` | Dead resources; nothing in the code or CSS used them |
 | GameController | ESC uses `Main.getViewManager()` directly | Previously created an unused `MainMenuController` just to reach the view manager |
 | Snake | Self-collision limit `> 4` named `MIN_LENGTH_TO_HIT_SELF` with an explanation | Magic number; investigated and confirmed correct (a snake shorter than 5 can't hit anything but its tail) |
@@ -208,7 +211,7 @@ Enums (`Direction`, `Difficulty`, `CoinType`, `GameMap`) replace magic character
 | CoinTest | `model.coin` | Every coin's points and type; coins never spawn on the snake, an obstacle or off the grid (1,000 placements) |
 | CoinEffectTest | `model.coin` | Red and gold have no effect; rainbow requests the speed bonus; blue lets the snake wrap; silver spawns obstacles and reduces coins to win by the number added. Uses a fake `CoinEffectContext`, so no JavaFX is needed |
 | CoinFactoryTest | `model.coin` | Red is about 80% over 10,000 seeded draws; every power up can spawn on Normal; silver never spawns once silver obstacles exist; silver can still spawn on a map with walls; blue never spawns on Easy; only red coins when powerups are off |
-| HighScoreFileTest | `savedata` | Save then load round trip; missing file loads as zeros; damaged entries (text, negative numbers) ignored; missing folders created on save; different maps save and load separately; old save files without maps load as the Open map. Uses JUnit's `@TempDir`, so real scores are never touched |
+| HighScoreFileTest | `model` | Save then load round trip; missing file loads as zeros; damaged entries (text, negative numbers) ignored; missing folders created on save; different maps save and load separately; old save files without maps load as the Open map. Uses JUnit's `@TempDir`, so real scores are never touched |
 | TailRotationTest | `model` | Tail points away from its neighbouring segment in all four directions, including across horizontal and vertical border wraps |
 
 #### Manual tests
